@@ -1,0 +1,201 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Yash Raj Jangid practice market</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A practice trading website with 100 well known stocks and crypto coins. Buy and sell with virtual rupees, watch animated charts and track a portfolio. Prices are simulated, not real market data.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* layout: notice, ticker, hero with live chart, portfolio, searchable 100-card market */
+:root{--bg:#1b0f2e;--panel:#2a1845;--line:#4a2f73;--fg:#fff4fb;--mute:#c3addd;--accent:#ff8a3d;--up:#3df0c2;--down:#ff5c93;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif;overflow-x:hidden}
+.wrap{max-width:1100px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,.logo{font-family:Unbounded,system-ui,sans-serif;margin:0;text-wrap:balance}
+.notice{background:var(--accent);color:#1a1300;text-align:center;font-weight:600;padding:8px 16px}
+.tape{overflow:hidden;border-bottom:1px solid var(--line);white-space:nowrap}
+.tape div{display:inline-block;animation:run 45s linear infinite;padding:9px 0}
+.tape span{margin-right:28px;font-variant-numeric:tabular-nums}
+@keyframes run{to{transform:translateX(-50%)}}
+.up{color:var(--up)}.down{color:var(--down)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-block:18px}
+.logo{font-size:22px}.logo b{color:var(--accent)}
+.cash{font-variant-numeric:tabular-nums;color:var(--mute)}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;padding-block:36px 48px}
+.hero>*{min-width:0}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.08;animation:rise .8s both}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--up),var(--accent));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:200%}}
+@keyframes rise{from{transform:translateY(24px);opacity:.2}}
+.hero p{color:var(--mute);font-size:17px;line-height:1.6;max-width:46ch}
+canvas{display:block;width:100%}
+.float{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+button,a.btn{font:600 14px Inter,system-ui,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:10px;padding:10px 16px;cursor:pointer;text-decoration:none;transition:transform .2s,background .2s}
+button:hover,a.btn:hover{transform:translateY(-2px)}
+.primary,a.btn.primary,button[aria-pressed=true]{background:var(--accent);color:#1a1300;border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--up);outline-offset:2px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-block:16px}
+input{font:14px Inter,system-ui,sans-serif;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:0}
+#q{flex:1 1 220px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px;min-width:0;animation:rise .5s backwards;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-6px);border-color:var(--accent)}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.card small{color:var(--mute)}
+.price{font:600 18px Unbounded,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.card canvas{height:54px}
+#holdings{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:18px;width:min(560px,92vw);padding:20px}
+dialog[open]{animation:pop .3s}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+dialog::backdrop{background:#000a}
+#big{height:220px;margin-block:12px}
+.coin{position:fixed;top:-30px;z-index:99;color:var(--accent);font-size:22px;pointer-events:none;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+footer{color:var(--mute);border-top:1px solid var(--line);margin-top:48px;padding-block:24px;line-height:1.6}
+h2{margin-top:28px;font-size:26px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background-image:radial-gradient(var(--line) 1px,transparent 1.5px);background-size:26px 26px;animation:drift 20s linear infinite}
+@keyframes drift{to{background-position:260px 520px}}
+h1{font-size:clamp(28px,4.4vw,46px)}
+.flap{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:18px}
+.flap i{font:800 20px Unbounded,system-ui,sans-serif;font-style:normal;background:#0e0719;color:var(--accent);border-radius:6px;width:30px;padding:8px 0;text-align:center;box-shadow:inset 0 -19px #ffffff12;animation:flip .5s both}
+@keyframes flip{from{transform:rotateX(90deg)}}
+.card{border-radius:22px 6px 22px 6px}
+#bubbles{height:340px;background:var(--panel);border:1px solid var(--line);border-radius:28px;cursor:pointer}
+@media(max-width:400px){.flap i{width:24px;font-size:16px}}
+button:disabled{opacity:.5;cursor:default}
+#items button{padding:4px 10px}
+</style>
+
+<div class="tape"><div id="tape"></div></div>
+<div class="wrap">
+<header><div class="logo">Yash Raj <b>Jangid</b> <small style="font:400 12px Inter,sans-serif;color:var(--mute)">Practice market</small></div><div class="row"><div class="cash">Virtual cash <strong id="cash"></strong></div><button id="regbtn">Register</button><button id="cartbtn" class="primary">Cart (0)</button></div></header>
+<section class="hero">
+ <div><div class="flap" id="flap" aria-label="BUY SELL LEARN"></div><h1>Buy crypto and stocks at low <em>virtual prices</em></h1>
+ <p>Start with ₹10,00,000 in virtual cash. Buy and sell 100 stocks and crypto coins and watch your portfolio move.</p>
+ <a class="btn primary" href="#market">Explore the market</a></div>
+ <div class="float"><div class="row"><span>Simulated market index</span><strong id="idx" class="price"></strong></div><canvas id="hero" style="height:220px"></canvas></div>
+</section>
+<h2>Mover bubbles</h2>
+<p style="color:var(--mute)">Bigger bubble, bigger price move. Tap one to trade it.</p>
+<canvas id="bubbles" role="img" aria-label="Bubble map of the biggest movers"></canvas>
+<h2>Your portfolio</h2>
+<div id="holdings"></div>
+<h2 id="market">Market</h2>
+<div class="bar"><input id="q" aria-label="Search by name or symbol" placeholder="Search name or symbol">
+<button data-f="all" aria-pressed="true">All 100</button><button data-f="s" aria-pressed="false">Stocks</button><button data-f="c" aria-pressed="false">Crypto</button></div>
+<div id="grid"></div>
+<div class="bar" style="justify-content:center"><button id="more" class="primary">Show more</button></div>
+<footer><p><strong>Contact:</strong> questions about this practice website? Email <a href="mailto:yashsteam92@gmail.com" style="color:var(--accent);user-select:all">yashsteam92@gmail.com</a>. We do not take orders or money for real shares or crypto.</p></footer>
+</div>
+<dialog id="dlg">
+ <div class="row"><h3 id="dn"></h3><button id="x">Close</button></div>
+ <div class="row"><span class="price" id="dp"></span><span id="dc"></span></div>
+ <canvas id="big"></canvas>
+ <div class="bar"><input id="qty" type="number" min="1" step="1" value="1" aria-label="Quantity" style="width:100px"><button class="primary" id="buy">Buy</button><button id="sell">Sell</button></div>
+ <div id="msg" role="status"></div>
+</dialog>
+<dialog id="cartdlg" aria-label="Cart">
+ <div class="row"><h3>Your cart</h3><button id="cx">Close</button></div>
+ <div id="items" style="overflow-x:auto;margin-block:12px"></div>
+ <div class="row"><strong id="total"></strong><button class="primary" id="pay">Buy with virtual cash</button></div>
+ <p id="cmsg" role="status"></p>
+</dialog>
+<dialog id="regdlg" aria-label="Register">
+ <div class="row"><h3>Create practice profile</h3><button id="rx">Close</button></div>
+ <p style="color:var(--mute)">Saved only in this browser. Nothing is sent to us.</p>
+ <form id="regform" class="bar"><input id="rname" required maxlength="40" placeholder="Your name" aria-label="Your name" style="flex:1 1 100%"><input id="remail" type="email" required placeholder="Email" aria-label="Email" style="flex:1 1 100%"><button class="primary">Register</button></form>
+ <p id="rmsg" role="status"></p>
+</dialog>
+<script>
+const S="RELIANCE:Reliance Industries:1420,TCS:Tata Consultancy Services:3200,HDFCBANK:HDFC Bank:990,ICICIBANK:ICICI Bank:1370,INFY:Infosys:1580,BHARTIARTL:Bharti Airtel:2100,SBIN:State Bank of India:970,ITC:ITC:405,LT:Larsen & Toubro:4000,HINDUNILVR:Hindustan Unilever:2300,BAJFINANCE:Bajaj Finance:1010,KOTAKBANK:Kotak Mahindra Bank:2150,AXISBANK:Axis Bank:1230,MARUTI:Maruti Suzuki:16300,SUNPHARMA:Sun Pharma:1760,HCLTECH:HCL Technologies:1640,M&M:Mahindra & Mahindra:3600,TITAN:Titan:3900,ULTRACEMCO:UltraTech Cement:11500,ASIANPAINT:Asian Paints:2750,NTPC:NTPC:320,POWERGRID:Power Grid:265,ONGC:ONGC:235,COALINDIA:Coal India:390,TATASTEEL:Tata Steel:170,JSWSTEEL:JSW Steel:1100,ADANIPORTS:Adani Ports:1500,WIPRO:Wipro:260,TECHM:Tech Mahindra:1580,NESTLEIND:Nestle India:1250,BRITANNIA:Britannia:6000,DRREDDY:Dr. Reddy's:1270,CIPLA:Cipla:1500,EICHERMOT:Eicher Motors:7200,HEROMOTOCO:Hero MotoCorp:5800,BAJAJ-AUTO:Bajaj Auto:9000,GRASIM:Grasim:2800,HINDALCO:Hindalco:830,APOLLOHOSP:Apollo Hospitals:7100,DIVISLAB:Divi's Labs:6400,DMART:Avenue Supermarts:3850,PIDILITIND:Pidilite:1470,DABUR:Dabur:500,HAL:Hindustan Aeronautics:4400,BEL:Bharat Electronics:390,IRCTC:IRCTC:680,TATAPOWER:Tata Power:380,SIEMENS:Siemens India:3100,HAVELLS:Havells:1420,TRENT:Trent:4100,AAPL:Apple:23800,MSFT:Microsoft:42500,GOOGL:Alphabet:27500,AMZN:Amazon:20200,NVDA:NVIDIA:16000,META:Meta Platforms:58000,TSLA:Tesla:39000,NFLX:Netflix:8500,AMD:AMD:19000,INTC:Intel:3300,ORCL:Oracle:16500,ADBE:Adobe:31000,CRM:Salesforce:23000,V:Visa:31000,MA:Mastercard:50000,JPM:JPMorgan Chase:28000,KO:Coca-Cola:6300,PEP:PepsiCo:13000,DIS:Disney:10000,NKE:Nike:5800";
+const C="BTC:Bitcoin:7900000,ETH:Ethereum:266000,BNB:BNB:76000,SOL:Solana:11400,XRP:XRP:170,ADA:Cardano:33,DOGE:Dogecoin:12,TRX:TRON:25,AVAX:Avalanche:1100,LINK:Chainlink:1120,DOT:Polkadot:165,LTC:Litecoin:6900,BCH:Bitcoin Cash:52000,XLM:Stellar:20,UNI:Uniswap:480,ATOM:Cosmos:180,ETC:Ethereum Classic:1100,NEAR:NEAR Protocol:135,APT:Aptos:150,ARB:Arbitrum:17,OP:Optimism:25,FIL:Filecoin:115,HBAR:Hedera:10,ICP:Internet Computer:270,AAVE:Aave:14500,ALGO:Algorand:10,SUI:Sui:130,SHIB:Shiba Inu:0.00065,VET:VeChain:1,POL:Polygon:10";
+const $=i=>document.getElementById(i);
+const parse=(t,k)=>t.split(",").map(x=>{const[s,n,p]=x.split(":");let v=+p,h=[];for(let i=0;i<60;i++){h.unshift(v);v*=1+(Math.random()-.5)*(k=="c"?.05:.02)}return{s,n,k,h}});
+const A=[...parse(S,"s"),...parse(C,"c")];
+const last=a=>a.h[a.h.length-1], chg=a=>(last(a)/a.h[0]-1)*100;
+const inr=v=>"₹"+v.toLocaleString("en-IN",{maximumFractionDigits:v<1?6:2});
+const pc=c=>(c>=0?"▲ ":"▼ ")+Math.abs(c).toFixed(2)+"%";
+let W={cash:1000000,own:{}};
+try{const d=JSON.parse(localStorage.getItem("pp"));if(d&&d.own)W=d}catch(e){}
+const save=()=>{try{localStorage.setItem("pp",JSON.stringify(W))}catch(e){}};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const UP=css("--up"),DN=css("--down");
+function draw(c,d,labels,prog=1){
+ const w=c.clientWidth,h=c.clientHeight,r=devicePixelRatio||1;if(!w)return;
+ c.width=w*r;c.height=h*r;const g=c.getContext("2d");g.scale(r,r);
+ const lo=Math.min(...d),hi=Math.max(...d),L=labels?16:4,col=d.at(-1)>=d[0]?UP:DN;
+ const y=v=>h-L-(v-lo)/(hi-lo||1)*(h-2*L), n=Math.max(2,Math.ceil(d.length*prog));
+ g.beginPath();for(let i=0;i<n;i++)g[i?"lineTo":"moveTo"](i/(d.length-1)*w,y(d[i]));
+ g.strokeStyle=col;g.lineWidth=2;g.stroke();
+ g.lineTo((n-1)/(d.length-1)*w,h);g.lineTo(0,h);const f=g.createLinearGradient(0,0,0,h);f.addColorStop(0,col+"66");f.addColorStop(1,col+"00");g.fillStyle=f;g.fill();
+ if(labels){g.fillStyle="#fff4fb";g.font="12px Inter,sans-serif";g.fillText("High "+inr(hi),4,12);g.fillText("Low "+inr(lo),4,h-3)}
+}
+let index=[...Array(60)].map((_,i)=>1000+i*2+Math.random()*30),filter="all",open=null;
+A.forEach(a=>{const e=document.createElement("div");e.className="card";
+ e.innerHTML=`<div class="row"><strong>${a.s}</strong><small>${a.k=="c"?"Crypto":"Stock"}</small></div><small>${a.n}</small><div class="row"><span class="price"></span><span></span></div><canvas></canvas><button class="primary add">Add to cart</button><button class="tr">Trade ${a.s}</button>`;
+ e.querySelector(".tr").onclick=()=>show(a);e.querySelector(".add").onclick=ev=>{K[a.s]=(K[a.s]||0)+1;cart();ev.target.textContent="Added ("+K[a.s]+" in cart)"};a.el=e;$("grid").append(e)});
+function card(a){const r=a.el.querySelectorAll(".row")[1].children;r[0].textContent=inr(last(a));r[1].textContent=pc(chg(a));r[1].className=chg(a)>=0?"up":"down";draw(a.el.querySelector("canvas"),a.h)}
+let limit=12;
+function apply(){const q=$("q").value.toLowerCase();let n=0;A.forEach(a=>{const match=(filter=="all"||a.k==filter)&&(a.s+" "+a.n).toLowerCase().includes(q);a.el.hidden=!(match&&++n<=limit);if(!a.el.hidden)card(a)});$("more").hidden=n<=limit;$("more").textContent="Show more ("+(n-limit)+" left)"}
+$("more").onclick=()=>{limit+=12;apply()};
+$("q").oninput=()=>{limit=12;apply()};
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filter=b.dataset.f;limit=12;document.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x==b));apply()});
+function portfolio(){$("cash").textContent=inr(W.cash);
+ const rows=A.filter(a=>W.own[a.s]).map(a=>{const o=W.own[a.s],v=o.q*last(a),p=v-o.cost;return`<tr><td>${a.s}</td><td>${o.q}</td><td>${inr(v)}</td><td class="${p>=0?"up":"down"}">${p>=0?"+":"−"}${inr(Math.abs(p))}</td></tr>`});
+ $("holdings").innerHTML=rows.length?`<table><tr><th>Symbol</th><th>Quantity</th><th>Value</th><th>Profit or loss</th></tr>${rows.join("")}</table>`:`<p style="color:var(--mute)">You own nothing yet. Pick a stock or coin below and press Trade.</p>`}
+let K={};
+try{K=JSON.parse(localStorage.getItem("ppcart"))||{}}catch(e){}
+const total=()=>A.reduce((t,a)=>t+(K[a.s]||0)*last(a),0);
+function cart(){const L=A.filter(a=>K[a.s]);$("cartbtn").textContent="Cart ("+L.reduce((t,a)=>t+K[a.s],0)+")";
+ A.forEach(a=>{if(a.el&&!K[a.s])a.el.querySelector(".add").textContent="Add to cart"});
+ $("items").innerHTML=L.length?"<table><tr><th>Symbol</th><th>Quantity</th><th>Cost</th></tr>"+L.map(a=>`<tr><td>${a.s}</td><td><button data-s="${a.s}" data-d="-1" aria-label="One less ${a.s}">−</button> ${K[a.s]} <button data-s="${a.s}" data-d="1" aria-label="One more ${a.s}">+</button></td><td>${inr(K[a.s]*last(a))}</td></tr>`).join("")+"</table>":"<p>Your cart is empty. Press Add to cart on any share.</p>";
+ $("total").textContent="Total "+inr(total());$("pay").disabled=!L.length;
+ try{localStorage.setItem("ppcart",JSON.stringify(K))}catch(e){}}
+$("items").onclick=e=>{const{s,d}=e.target.dataset;if(!s)return;K[s]+=+d;if(K[s]<1)delete K[s];cart()};
+$("cartbtn").onclick=()=>{$("cmsg").textContent="";cart();$("cartdlg").showModal()};
+$("cx").onclick=()=>$("cartdlg").close();
+$("pay").onclick=()=>{const t=total();if(t>W.cash)return $("cmsg").textContent="Not enough virtual cash. Reduce a quantity.";
+ A.forEach(a=>{const q=K[a.s];if(!q)return;const o=W.own[a.s]||{q:0,cost:0};o.q+=q;o.cost+=q*last(a);W.own[a.s]=o});
+ W.cash-=t;K={};save();portfolio();cart();coins($("cartdlg"));$("cmsg").textContent="Bought for "+inr(t)+" in virtual cash. See your portfolio."};
+function detail(){const a=open;$("dn").textContent=a.n+" ("+a.s+")";$("dp").textContent=inr(last(a));$("dc").textContent=pc(chg(a));$("dc").className=chg(a)>=0?"up":"down";draw($("big"),a.h,true)}
+function show(a){open=a;$("msg").textContent="You own "+(W.own[a.s]?.q||0);$("qty").value=1;$("dlg").showModal();detail()}
+$("x").onclick=()=>$("dlg").close();
+function trade(buy){const a=open,q=Math.floor(+$("qty").value),o=W.own[a.s]||{q:0,cost:0},amt=q*last(a),m=$("msg");
+ if(!(q>0))return m.textContent="Enter a quantity of 1 or more.";
+ if(buy&&amt>W.cash)return m.textContent="Not enough virtual cash. Try a smaller quantity.";
+ if(!buy&&q>o.q)return m.textContent="You only own "+o.q+".";
+ if(buy){W.cash-=amt;o.cost+=amt;o.q+=q;coins()}else{W.cash+=amt;o.cost*=1-q/o.q;o.q-=q}
+ o.q?W.own[a.s]=o:delete W.own[a.s];save();portfolio();m.textContent=(buy?"Bought ":"Sold ")+q+" for "+inr(amt)+" (virtual). You own "+o.q+"."}
+$("buy").onclick=()=>trade(true);$("sell").onclick=()=>trade(false);
+function coins(box=$("dlg")){for(let i=0;i<18;i++){const s=document.createElement("span");s.className="coin";s.textContent="₹";s.style.left=Math.random()*95+"vw";s.style.animationDelay=Math.random()*.4+"s";box.append(s);setTimeout(()=>s.remove(),2000)}}
+function tape(){const t=[...A.slice(0,8),...A.slice(70,76)].map(a=>`<span>${a.s} ${inr(last(a))} <b class="${chg(a)>=0?"up":"down"}">${pc(chg(a))}</b></span>`).join("");$("tape").innerHTML=t+t}
+function hero(p=1){$("idx").textContent=index.at(-1).toFixed(2);draw($("hero"),index,false,p)}
+const hello=n=>{$("regbtn").textContent="Hi, "+n.split(" ")[0]};
+let U=null;try{U=JSON.parse(localStorage.getItem("ppuser"));if(U&&U.name)hello(U.name)}catch(e){}
+$("regbtn").onclick=()=>{$("rname").value=U?.name||"";$("remail").value=U?.email||"";$("rmsg").textContent="";$("regdlg").showModal()};
+$("rx").onclick=()=>$("regdlg").close();
+$("regform").onsubmit=e=>{e.preventDefault();const name=$("rname").value.trim();if(!name)return $("rmsg").textContent="Enter your name.";U={name,email:$("remail").value};try{localStorage.setItem("ppuser",JSON.stringify(U))}catch(x){}hello(name);$("rmsg").textContent="You are registered on this browser. Happy practising."};
+apply();portfolio();tape();cart();
+let t0;requestAnimationFrame(function go(t){t0??=t;const p=Math.min(1,(t-t0)/1800);hero(p);if(p<1)requestAnimationFrame(go)});
+setInterval(()=>{A.forEach(a=>{a.h.push(last(a)*(1+(Math.random()-.5)*(a.k=="c"?.012:.005)));a.h.shift();if(!a.el.hidden)card(a)});
+ index.push(index.at(-1)*(1+(Math.random()-.48)*.008));index.shift();hero();portfolio();if($("dlg").open)detail();if($("cartdlg").open&&!$("cartdlg").contains(document.activeElement))cart()},2500);
+let n=0;setInterval(()=>{if(++n%8==0)tape()},2500);
+const words=["BUY","SELL","LEARN","GROW"];let wi=0;
+function flap(){$("flap").innerHTML=[...words[wi++%4].padEnd(5," ")].map((c,i)=>`<i style="animation-delay:${i*.09}s">${c}</i>`).join("")}
+flap();setInterval(flap,2600);
+const bc=$("bubbles"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;let B=[];
+function pick(){const w=bc.clientWidth;B=[...A].sort((a,b)=>Math.abs(chg(b))-Math.abs(chg(a))).slice(0,w<600?9:18).map(a=>{const r=Math.min(58,22+Math.abs(chg(a))*2.5)*(w<600?.8:1),o=B.find(x=>x.a==a);return{a,r,x:o?o.x:r+Math.random()*(w-2*r),y:o?o.y:r+Math.random()*(340-2*r),dx:o?o.dx:Math.random()-.5,dy:o?o.dy:Math.random()-.5}})}
+function bubbles(){const w=bc.clientWidth,d=devicePixelRatio||1;if(bc.width!=Math.round(w*d)){bc.width=Math.round(w*d);bc.height=340*d}const g=bc.getContext("2d");g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,340);g.textAlign="center";
+for(const b of B){if(!calm){b.x+=b.dx;b.y+=b.dy;if(b.x<b.r||b.x>w-b.r)b.dx=b.x<b.r?Math.abs(b.dx):-Math.abs(b.dx);if(b.y<b.r||b.y>340-b.r)b.dy=b.y<b.r?Math.abs(b.dy):-Math.abs(b.dy)}
+const col=chg(b.a)>=0?UP:DN;g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fillStyle=col+"40";g.fill();g.strokeStyle=col;g.lineWidth=2;g.stroke();g.fillStyle="#fff4fb";g.font="600 "+Math.max(9,b.r/4)+"px Inter,sans-serif";g.fillText(b.a.s,b.x,b.y);g.fillText(pc(chg(b.a)),b.x,b.y+b.r/3+3)}
+requestAnimationFrame(bubbles)}
+bc.onclick=e=>{const q=bc.getBoundingClientRect(),b=[...B].reverse().find(b=>Math.hypot(e.clientX-q.left-b.x,e.clientY-q.top-b.y)<=b.r);if(b)show(b.a)};
+pick();bubbles();setInterval(pick,5000);
+if(!calm)A.forEach(({el})=>{el.onpointermove=e=>{if(e.pointerType!="mouse")return;const r=el.getBoundingClientRect();el.style.transform=`perspective(600px) rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*14}deg)`};el.onpointerleave=()=>el.style.transform=""});
+addEventListener("resize",()=>{apply();hero()});
+</script>
+
+</body></html>
